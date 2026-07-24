@@ -115,5 +115,51 @@ public class AppointmentService {
                 );
 
     }
+    /**
+     * Método utilizado únicamente para las pruebas.
+     * Permite verificar el funcionamiento de defaultIfEmpty.
+     */
+    public Flux<Appointment> getInvalidAppointments() {
+
+        return Flux.just(
+
+                        new Appointment(
+                                "X1",
+                                "Paciente 1",
+                                "General",
+                                0.0,
+                                List.of("correo@gmail.com")
+                        ),
+
+                        new Appointment(
+                                "X2",
+                                "Paciente 2",
+                                "General",
+                                100.0,
+                                List.of()
+                        )
+
+                )
+
+                // Se eliminan todas las citas por ser inválidas.
+                .filter(cita ->
+                        cita.getCostUsd() > 0 &&
+                                !cita.getNotifyEmails().isEmpty())
+
+                // Como el flujo queda vacío,
+                // defaultIfEmpty emitirá una cita genérica.
+                .defaultIfEmpty(
+
+                        new Appointment(
+                                "DEFAULT",
+                                "Sin pacientes",
+                                "GENERAL",
+                                1.0,
+                                List.of("default@meditrack.com")
+                        )
+
+                );
+
+    }
 
 }
